@@ -1,14 +1,11 @@
-
 // =================================
 // ToDoリストのJavaScript
 // =================================
-
 
 // ================================
 // HTMLの部品を取得
 // ================================
 
-const todoForm = document.getElementById("todoForm");
 const todoInput = document.getElementById("todoInput");
 const addButton = document.getElementById("addButton");
 const todoList = document.getElementById("todoList");
@@ -20,7 +17,6 @@ const monthTitle = document.getElementById("monthTitle");
 const calendarDays = document.getElementById("calendarDays");
 const selectedDateTitle = document.getElementById("selectedDateTitle");
 
-const eventForm = document.getElementById("eventForm");
 const eventType = document.getElementById("eventType");
 const eventName = document.getElementById("eventName");
 const eventDate = document.getElementById("eventDate");
@@ -28,7 +24,6 @@ const addEventButton = document.getElementById("addEventButton");
 const eventList = document.getElementById("eventList");
 
 const reminderToggle = document.getElementById("reminderToggle");
-const reminderContent = document.getElementById("reminderContent");
 const reminderList = document.getElementById("reminderList");
 const reminderMark = document.getElementById("reminderMark");
 
@@ -43,6 +38,8 @@ const omikujiResult = document.getElementById("omikujiResult");
 // ================================
 // 日付の設定
 // ================================
+
+const today = new Date();
 
 function formatDate(date) {
     const year = date.getFullYear();
@@ -59,32 +56,23 @@ function getTomorrow() {
     return formatDate(tomorrow);
 }
 
-let selectedDate = formatDate(new Date());
+let selectedDate = formatDate(today);
 
 let currentMonth = new Date(
-    new Date().getFullYear(),
-    new Date().getMonth(),
+    today.getFullYear(),
+    today.getMonth(),
     1
 );
 
 
 // ================================
-// 保存データの読み込み
+// 保存データを読み込む
 // ================================
 
-function loadData(key) {
-    try {
-        const data = JSON.parse(localStorage.getItem(key));
-        return Array.isArray(data) ? data : [];
-    } catch {
-        return [];
-    }
-}
+let todos = JSON.parse(localStorage.getItem("todos")) || [];
+let events = JSON.parse(localStorage.getItem("events")) || [];
 
-let todos = loadData("todos");
-let events = loadData("events");
-
-// 古いToDoに日付がない場合は今日の日付を設定
+// 日付が設定されていない古いToDoに日付を追加
 todos.forEach(todo => {
     if (!todo.date) {
         todo.date = selectedDate;
@@ -107,29 +95,25 @@ function saveEvents() {
 function displayClock() {
     const now = new Date();
 
-    if (currentDate) {
-        currentDate.textContent = now.toLocaleDateString(
-            "ja-JP",
-            {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-                weekday: "long"
-            }
-        );
-    }
+    currentDate.textContent = now.toLocaleDateString(
+        "ja-JP",
+        {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+            weekday: "long"
+        }
+    );
 
-    if (currentTime) {
-        currentTime.textContent = now.toLocaleTimeString(
-            "ja-JP",
-            {
-                hour: "2-digit",
-                minute: "2-digit",
-                second: "2-digit",
-                hour12: false
-            }
-        );
-    }
+    currentTime.textContent = now.toLocaleTimeString(
+        "ja-JP",
+        {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false
+        }
+    );
 }
 
 
@@ -139,18 +123,24 @@ function displayClock() {
 
 // 登録した日の23時59分59秒を期限にする
 function getDeadline(dateString) {
-    const [year, month, day] = dateString.split("-").map(Number);
+    const parts = dateString.split("-").map(Number);
 
-    return new Date(year, month - 1, day, 23, 59, 59);
+    return new Date(
+        parts[0],
+        parts[1] - 1,
+        parts[2],
+        23,
+        59,
+        59
+    );
 }
 
 function displayCountdown() {
-    if (!countdownList) return;
-
     countdownList.innerHTML = "";
 
     const now = new Date();
 
+    // 予定を日付順に並べる
     const sortedEvents = [...events].sort(
         (a, b) => a.date.localeCompare(b.date)
     );
@@ -186,7 +176,7 @@ function displayCountdown() {
         const time = document.createElement("div");
         time.classList.add("countdown-time");
 
-        if (remaining <= 0) {
+        if (remaining < 0) {
             time.textContent = "期限切れ";
             time.classList.add("countdown-expired");
         } else {
@@ -219,8 +209,6 @@ function displayCountdown() {
 // ================================
 
 function displayCalendar() {
-    if (!calendarDays || !monthTitle) return;
-
     calendarDays.innerHTML = "";
 
     const year = currentMonth.getFullYear();
@@ -277,9 +265,7 @@ function displayCalendar() {
             displayCalendar();
             displayTodos();
 
-            if (eventDate) {
-                eventDate.value = selectedDate;
-            }
+            eventDate.value = selectedDate;
         });
 
         calendarDays.appendChild(dayElement);
@@ -288,37 +274,14 @@ function displayCalendar() {
 
 
 // ================================
-// カレンダーの月移動
-// ================================
-
-if (prevMonth) {
-    prevMonth.addEventListener("click", () => {
-        currentMonth.setMonth(currentMonth.getMonth() - 1);
-        displayCalendar();
-    });
-}
-
-if (nextMonth) {
-    nextMonth.addEventListener("click", () => {
-        currentMonth.setMonth(currentMonth.getMonth() + 1);
-        displayCalendar();
-    });
-}
-
-
-// ================================
 // ToDo表示
 // ================================
 
 function displayTodos() {
-    if (!todoList) return;
-
     todoList.innerHTML = "";
 
-    if (selectedDateTitle) {
-        selectedDateTitle.textContent =
-            `♡ ${selectedDate.replaceAll("-", "/")} ♡`;
-    }
+    selectedDateTitle.textContent =
+        `♡ ${selectedDate.replaceAll("-", "/")} ♡`;
 
     const selectedTodos = todos.filter(
         todo => todo.date === selectedDate
@@ -334,7 +297,7 @@ function displayTodos() {
         // チェックボックス
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
-        checkbox.checked = Boolean(todo.completed);
+        checkbox.checked = todo.completed;
 
         checkbox.addEventListener("change", () => {
             todo.completed = checkbox.checked;
@@ -374,9 +337,7 @@ function displayTodos() {
         todo => !todo.completed
     ).length;
 
-    if (count) {
-        count.textContent = `残り ${remaining} 件 ♡`;
-    }
+    count.textContent = `残り ${remaining} 件 ♡`;
 }
 
 
@@ -384,9 +345,7 @@ function displayTodos() {
 // ToDo追加
 // ================================
 
-function addTodo(event) {
-    if (event) event.preventDefault();
-
+function addTodo() {
     const text = todoInput.value.trim();
 
     if (text === "") {
@@ -407,30 +366,25 @@ function addTodo(event) {
     displayTodos();
     displayCalendar();
 
+    // 入力欄にカーソルを戻す
     todoInput.focus();
 }
 
-// フォームがある場合
-if (todoForm) {
-    todoForm.addEventListener("submit", addTodo);
-} else if (addButton) {
-    addButton.addEventListener("click", addTodo);
+addButton.addEventListener("click", addTodo);
 
-    todoInput.addEventListener("keydown", event => {
-        if (event.key === "Enter") {
-            addTodo(event);
-        }
-    });
-}
+// Enterキーでも追加できる
+todoInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        addTodo();
+    }
+});
 
 
 // ================================
 // 予定の登録
 // ================================
 
-function addEvent(event) {
-    if (event) event.preventDefault();
-
+function addEvent() {
     const name = eventName.value.trim();
     const date = eventDate.value;
     const type = eventType.value;
@@ -457,6 +411,7 @@ function addEvent(event) {
     saveEvents();
 
     eventName.value = "";
+
     selectedDate = date;
 
     const selected = new Date(date + "T12:00:00");
@@ -474,12 +429,7 @@ function addEvent(event) {
     displayCountdown();
 }
 
-// フォームがある場合
-if (eventForm) {
-    eventForm.addEventListener("submit", addEvent);
-} else if (addEventButton) {
-    addEventButton.addEventListener("click", addEvent);
-}
+addEventButton.addEventListener("click", addEvent);
 
 
 // ================================
@@ -487,8 +437,6 @@ if (eventForm) {
 // ================================
 
 function displayEvents() {
-    if (!eventList) return;
-
     eventList.innerHTML = "";
 
     const sortedEvents = [...events].sort(
@@ -548,18 +496,17 @@ function displayEvents() {
     });
 }
 
-
 // ================================
 // 明日の予定のお知らせ
 // ================================
 
 function displayReminders() {
-    if (!reminderList) return;
 
     reminderList.innerHTML = "";
 
     const tomorrow = getTomorrow();
 
+    // 明日の予定を取得
     const tomorrowEvents = events.filter(
         event => event.date === tomorrow
     );
@@ -571,10 +518,8 @@ function displayReminders() {
             event.type === "小テスト"
     );
 
-    if (reminderMark) {
-        reminderMark.textContent =
-            hasDeadlineTomorrow ? "●" : "";
-    }
+    reminderMark.textContent =
+        hasDeadlineTomorrow ? "●" : "";
 
     // 明日の予定がない場合
     if (tomorrowEvents.length === 0) {
@@ -583,7 +528,9 @@ function displayReminders() {
         return;
     }
 
+    // 明日の予定を表示
     tomorrowEvents.forEach(event => {
+
         const reminder = document.createElement("div");
         reminder.classList.add("reminder-item");
 
@@ -615,22 +562,21 @@ function displayReminders() {
 // 明日の予定ボタンの開閉
 // ================================
 
-if (reminderToggle && reminderList) {
-    reminderToggle.addEventListener("click", () => {
-        reminderList.classList.toggle("open");
+reminderToggle.addEventListener("click", () => {
 
-        const isOpen = reminderList.classList.contains("open");
+    reminderList.classList.toggle("open");
 
-        reminderToggle.setAttribute(
-            "aria-expanded",
-            String(isOpen)
-        );
-    });
-}
+    const isOpen = reminderList.classList.contains("open");
+
+    reminderToggle.setAttribute(
+        "aria-expanded",
+        isOpen
+    );
+});
 
 
 // ================================
-// 今日のおみくじ
+// 今日のおみくじ機能
 // ================================
 
 const fortunes = [
@@ -673,13 +619,17 @@ const fortunes = [
 ];
 
 function getTodayDate() {
-    return formatDate(new Date());
+    const today = new Date();
+
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
 }
 
 // おみくじの結果を表示
 function showOmikuji(fortune) {
-    if (!omikujiResult || !fortune) return;
-
     omikujiResult.innerHTML = `
         <p>今日のあなたの運勢は……</p>
         <span>${fortune.icon} ${fortune.name}</span>
@@ -694,22 +644,12 @@ function showOmikuji(fortune) {
 function drawOmikuji() {
     const today = getTodayDate();
 
-    let savedData = null;
-
-    try {
-        savedData = JSON.parse(
-            localStorage.getItem("dailyOmikuji")
-        );
-    } catch {
-        savedData = null;
-    }
+    const savedData = JSON.parse(
+        localStorage.getItem("dailyOmikuji")
+    );
 
     // 今日すでに引いていたら同じ結果を表示
-    if (
-        savedData &&
-        savedData.date === today &&
-        savedData.fortune
-    ) {
+    if (savedData && savedData.date === today) {
         showOmikuji(savedData.fortune);
         return;
     }
@@ -733,18 +673,14 @@ function drawOmikuji() {
     showOmikuji(selectedFortune);
 }
 
-if (omikujiButton) {
-    omikujiButton.addEventListener("click", drawOmikuji);
-}
+omikujiButton.addEventListener("click", drawOmikuji);
 
 
 // ================================
 // 最初の表示
 // ================================
 
-if (eventDate) {
-    eventDate.value = selectedDate;
-}
+eventDate.value = selectedDate;
 
 displayClock();
 displayCountdown();
