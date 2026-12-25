@@ -25,9 +25,6 @@
 }
 
 /* 全体 */
-* {
-    box-sizing: border-box;
-}
 
 body {
     margin: 0;
@@ -1150,4 +1147,622 @@ body {
     background-repeat: repeat-y;
     background-attachment: fixed;
     background-color: #FDFEEE;
+}
+
+/* =========================================
+   カレンダー修正・今日＆予定マーク強化
+   ========================================= */
+
+/* カレンダーの数字が詰まらないよう左列を少し広げる */
+.dashboard {
+    grid-template-columns: minmax(290px, 340px) minmax(0, 1fr);
+}
+
+@media (max-width: 850px) {
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* 月と左右の♡ボタンを横並びにする */
+.month-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.month-navigation button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--candy-pink), var(--cherry-pink));
+    color: #ffffff;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--dark-wine);
+}
+
+#monthTitle {
+    margin: 0;
+    font-size: 16px;
+    color: var(--deep-cherry);
+    white-space: nowrap;
+}
+
+/* 曜日と日付を同じ7列でそろえる */
+.calendar-weekdays,
+#calendarDays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.calendar-weekdays div {
+    color: var(--deep-cherry);
+    padding: 6px 0;
+    font-size: 12px;
+    text-align: center;
+}
+
+.calendar-empty {
+    min-height: 46px;
+}
+
+/* 日付セルの基本デザイン */
+#calendarDays button.calendar-day {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 46px;
+    min-width: 0;
+    padding: 0;
+    border: 1px solid var(--dusty-rose);
+    border-radius: 10px;
+    background: var(--milk-white);
+    color: var(--dark-wine);
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #E79EB655;
+    transition: 0.2s;
+}
+
+#calendarDays button.calendar-day:hover {
+    background: var(--light-pink);
+    color: var(--deep-cherry);
+    transform: scale(1.05);
+}
+
+/* 今日の日付（「今日」ラベル＋赤枠） */
+#calendarDays button.calendar-day.today {
+    background: #ffe1ec;
+    border: 2px solid var(--ruby-red);
+    color: var(--deep-cherry);
+}
+
+#calendarDays button.calendar-day.today::before {
+    content: "今日";
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 7px;
+    line-height: 1;
+    color: var(--ruby-red);
+    white-space: nowrap;
+}
+
+/* 選択中の日付 */
+#calendarDays button.calendar-day.selected {
+    background: linear-gradient(135deg, var(--candy-pink), var(--cherry-pink));
+    color: #ffffff;
+    border: 2px solid var(--deep-cherry);
+    box-shadow: 0 3px 0 var(--dark-wine);
+}
+
+/* 今日を選択しているときも「今日」だと分かるようにする */
+#calendarDays button.calendar-day.today.selected {
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--ruby-red);
+}
+
+#calendarDays button.calendar-day.today.selected::before {
+    color: #ffffff;
+}
+
+/* ToDoがある日（♡）・予定がある日（♥）のマーク */
+#calendarDays button.calendar-day.has-todo::after {
+    content: "♡";
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    line-height: 1;
+    color: var(--cherry-pink);
+}
+
+#calendarDays button.calendar-day.has-event::after {
+    content: "♥";
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    line-height: 1;
+    color: var(--deep-cherry);
+}
+
+/* 選択中の日のマークは白くして見えやすくする */
+#calendarDays button.calendar-day.selected.has-todo::after,
+#calendarDays button.calendar-day.selected.has-event::after {
+    color: #ffffff;
+}
+
+/* =========================================
+   カードを少し半透明＋おみくじ風グラデーションにする
+   （Lovely Clockとタイトル以外）
+   ========================================= */
+
+.calendar-section,
+.reminder-section,
+.todo-section,
+.event-section,
+.event-list-section,
+.countdown-section,
+.omikuji-section {
+    background: linear-gradient(
+        135deg,
+        rgba(253, 254, 238, 0.75),
+        rgba(251, 199, 219, 0.75)
+    );
+    box-shadow:
+        0 0 0 3px rgba(255, 255, 255, 0.75),
+        0 5px 0 var(--dusty-rose),
+        0 8px 18px #9C294222;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+/* =========================================
+   ToDoの絞り込みボタン＆完了済みの見た目
+   ========================================= */
+
+.todo-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 8px;
+}
+
+.filter-button {
+    padding: 7px 14px;
+    border: 2px solid var(--dusty-rose);
+    border-radius: 999px;
+    background: rgba(254, 254, 245, 0.9);
+    color: var(--dark-wine);
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #E79EB655;
+    transition: 0.2s;
+}
+
+.filter-button:hover {
+    background: var(--light-pink);
+    color: var(--deep-cherry);
+}
+
+.filter-button.active {
+    background: linear-gradient(135deg, var(--candy-pink), var(--cherry-pink));
+    color: #ffffff;
+    border-color: var(--deep-cherry);
+    box-shadow: 0 3px 0 var(--dark-wine);
+}
+
+/* 完了したToDoは下に下がるだけでなく、少し淡く見せる */
+#todoList li.completed {
+    background: rgba(254, 254, 245, 0.65);
+    border-color: var(--peach-beige);
+    opacity: 0.8;
+}
+
+/* 表示するToDoがないときのメッセージ */
+#todoList li.empty-message {
+    justify-content: center;
+    text-align: center;
+    padding: 14px;
+    color: var(--bordeaux);
+    font-size: 13px;
+    background: rgba(254, 254, 245, 0.6);
+    border: 2px dashed var(--dusty-rose);
+    box-shadow: none;
+}
+
+/* =========================================
+   達成率バー＆ぜんぶ終わった演出
+   ========================================= */
+
+.progress-area {
+    margin: 10px 0 14px;
+}
+
+.progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--deep-cherry);
+    margin-bottom: 5px;
+}
+
+.progress-track {
+    width: 100%;
+    height: 16px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 2px solid var(--dusty-rose);
+    border-radius: 999px;
+    overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(156, 41, 66, 0.12);
+}
+
+.progress-bar {
+    width: 0%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--milky-pink), var(--candy-pink), var(--cherry-pink));
+    transition: width 0.4s ease;
+}
+
+/* 100%になったときにバーがキラキラ動く */
+.progress-bar.full {
+    background: linear-gradient(90deg, #ffd76a, #fa99b6, #e45882, #ffd76a);
+    background-size: 200% 100%;
+    animation: progressShine 1.8s linear infinite;
+}
+
+@keyframes progressShine {
+    0% {
+        background-position: 0% 50%;
+    }
+    100% {
+        background-position: 200% 50%;
+    }
+}
+
+/* ぜんぶ完了したときのメッセージ枠 */
+.complete-message {
+    display: none;
+    margin: 10px 0 0;
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--deep-cherry);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(255, 225, 236, 0.92));
+    border: 2px dashed var(--cherry-pink);
+    border-radius: 12px;
+}
+
+.complete-message.show {
+    display: block;
+    animation: messagePop 0.45s ease;
+}
+
+@keyframes messagePop {
+    0% {
+        opacity: 0;
+        transform: scale(0.92);
+    }
+    60% {
+        opacity: 1;
+        transform: scale(1.03);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* 画面に舞うハート・リボン演出 */
+.celebration-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 9999;
+}
+
+.celebration-piece {
+    position: absolute;
+    top: -30px;
+    font-size: 20px;
+    user-select: none;
+    animation: heartFall linear forwards;
+}
+
+@keyframes heartFall {
+    0% {
+        opacity: 1;
+        transform: translateY(0) translateX(0) rotate(0deg);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(105vh) translateX(var(--drift, 0px)) rotate(360deg);
+    }
+}
+
+/* =========================================
+   繰り返し（ルーティン）登録
+   ========================================= */
+
+.routine-section {
+    position: relative;
+    padding: 22px;
+    background: linear-gradient(
+        135deg,
+        rgba(253, 254, 238, 0.75),
+        rgba(251, 199, 219, 0.75)
+    );
+    border: 3px solid var(--dusty-rose);
+    border-radius: 20px;
+    box-shadow:
+        0 0 0 3px rgba(255, 255, 255, 0.75),
+        0 5px 0 var(--dusty-rose),
+        0 8px 18px #9C294222;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    overflow: hidden;
+}
+
+.routine-section::before {
+    content: "✧  ♡  ✧  ♡  ✧";
+    display: block;
+    color: var(--cherry-pink);
+    font-size: 12px;
+    letter-spacing: 5px;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.routine-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.routine-input-row {
+    display: flex;
+    gap: 10px;
+}
+
+#routineInput {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 13px;
+    border: 2px solid var(--dusty-rose);
+    border-radius: 12px;
+    background: var(--milk-white);
+    color: var(--dark-wine);
+    font-size: 14px;
+    outline: none;
+}
+
+#routineInput:focus {
+    border-color: var(--cherry-pink);
+    box-shadow: 0 0 0 3px #FA99B655;
+}
+
+#addRoutineButton {
+    padding: 11px 18px;
+    border: 3px solid white;
+    border-radius: 14px;
+    background: linear-gradient(
+        135deg,
+        var(--candy-pink),
+        var(--cherry-pink),
+        var(--ruby-red)
+    );
+    color: white;
+    font-size: 14px;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow:
+        0 4px 0 var(--dark-wine),
+        0 0 9px #E4588266;
+    text-shadow: 1px 1px 2px #78162A66;
+}
+
+.routine-frequency {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 13px;
+    color: var(--deep-cherry);
+}
+
+.routine-frequency label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+}
+
+.routine-frequency input[type="radio"],
+.routine-days input[type="checkbox"] {
+    accent-color: var(--cherry-pink);
+    cursor: pointer;
+}
+
+.routine-days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.routine-days.hidden {
+    display: none;
+}
+
+.routine-days label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    background: rgba(254, 254, 245, 0.9);
+    border: 2px solid var(--dusty-rose);
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--dark-wine);
+    cursor: pointer;
+}
+
+.routine-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.routine-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    background: rgba(254, 254, 245, 0.92);
+    border: 2px dashed var(--dusty-rose);
+    border-radius: 14px;
+}
+
+.routine-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.routine-badge {
+    width: fit-content;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--light-pink);
+    color: var(--deep-cherry);
+    border: 1px solid var(--dusty-rose);
+    font-size: 11px;
+}
+
+.routine-item button {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    background: var(--light-pink);
+    color: var(--deep-cherry);
+    border: 1px solid var(--dusty-rose);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+/* Today's ToDo内に出す小さな「ルーティン」ラベル */
+#todoList li span.routine-tag {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--light-pink);
+    color: var(--deep-cherry);
+    border: 1px solid var(--dusty-rose);
+}
+
+#todoList li.completed span.routine-tag {
+    text-decoration: none;
+}
+
+@media (max-width: 600px) {
+    .routine-section {
+        padding: 16px;
+    }
+
+    .routine-input-row {
+        flex-direction: column;
+    }
+
+    #addRoutineButton {
+        width: 100%;
+    }
+}
+
+/* =========================================
+   昨日のやり残し 持ち越しボタン
+   ========================================= */
+
+.carry-over-area {
+    margin: 10px 0 8px;
+}
+
+.carry-over-area.hidden {
+    display: none;
+}
+
+.carry-over-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px dashed var(--cherry-pink);
+    border-radius: 14px;
+    background: linear-gradient(
+        135deg,
+        rgba(254, 254, 245, 0.92),
+        rgba(250, 220, 231, 0.92)
+    );
+    color: var(--deep-cherry);
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(231, 158, 182, 0.55);
+    transition: 0.2s;
+}
+
+.carry-over-button:hover {
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.98),
+        rgba(251, 199, 219, 0.95)
+    );
+    transform: translateY(-1px);
+}
+
+.carry-over-count {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--candy-pink), var(--cherry-pink));
+    color: #ffffff;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.carry-over-message {
+    display: none;
+    margin: 8px 0 0;
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--deep-cherry);
+    background: rgba(254, 254, 245, 0.9);
+    border: 2px solid var(--dusty-rose);
+    border-radius: 12px;
+}
+
+.carry-over-message.show {
+    display: block;
 }
