@@ -18,9 +18,6 @@
         <div class="top-ribbon">🎀 MY LOVELY DAILY 🎀</div>
         <h1>My ToDo List</h1>
         <p class="subtitle">♡ Make every day special ♡</p>
-        <img src="images/sample.png"
-             alt="ToDoリストのイラスト"
-             width="120">
     </header>
 
     <main class="dashboard">
@@ -106,8 +103,80 @@
                     <button id="addButton">＋ 追加</button>
                 </div>
 
+                <div class="todo-filters">
+                    <button type="button" class="filter-button active" data-filter="all">すべて</button>
+                    <button type="button" class="filter-button" data-filter="active">未完了</button>
+                    <button type="button" class="filter-button" data-filter="completed">完了</button>
+                </div>
+
+                <div id="carryOverArea" class="carry-over-area hidden">
+                    <button type="button" id="carryOverButton" class="carry-over-button">
+                        ↩ 昨日のやり残しを今日へ
+                        <span id="carryOverCount" class="carry-over-count">0件</span>
+                    </button>
+                </div>
+                <p id="carryOverMessage" class="carry-over-message"></p>
+
                 <p id="count">残り 0 件 ♡</p>
+
+                <div class="progress-area">
+                    <div class="progress-header">
+                        <span id="progressText">達成率 0%</span>
+                        <span id="progressDetail">0 / 0 完了</span>
+                    </div>
+                    <div class="progress-track">
+                        <div id="progressBar" class="progress-bar"></div>
+                    </div>
+                    <p id="completeMessage" class="complete-message"></p>
+                </div>
+
                 <ul id="todoList"></ul>
+
+            </section>
+
+<!-- 繰り返し（ルーティン）登録 -->
+            <section class="routine-section">
+                <div class="section-title">
+                    <span>🎀</span>
+                    <h2>Routine</h2>
+                    <span>🎀</span>
+                </div>
+
+                <p class="form-description">
+                    毎日・決まった曜日にやることを自動追加できるよ ♡
+                </p>
+
+                <div class="routine-form">
+                    <div class="routine-input-row">
+                        <input type="text"
+                               id="routineInput"
+                               placeholder="例：英単語20個、日記、ストレッチ ♡">
+                        <button type="button" id="addRoutineButton">＋ 登録</button>
+                    </div>
+
+                    <div class="routine-frequency">
+                        <label>
+                            <input type="radio" name="routineFrequency" value="daily" checked>
+                            毎日
+                        </label>
+                        <label>
+                            <input type="radio" name="routineFrequency" value="weekly">
+                            曜日を選ぶ
+                        </label>
+                    </div>
+
+                    <div id="routineDaysArea" class="routine-days hidden">
+                        <label><input type="checkbox" value="0">日</label>
+                        <label><input type="checkbox" value="1">月</label>
+                        <label><input type="checkbox" value="2">火</label>
+                        <label><input type="checkbox" value="3">水</label>
+                        <label><input type="checkbox" value="4">木</label>
+                        <label><input type="checkbox" value="5">金</label>
+                        <label><input type="checkbox" value="6">土</label>
+                    </div>
+                </div>
+
+                <div id="routineList" class="routine-list"></div>
             </section>
 
             <!-- スケジュール登録 -->
@@ -119,7 +188,7 @@
                 </div>
 
                 <p class="form-description">
-                    課題・小テスト・記念日を登録しよう！
+                    課題・小テスト・記念日・やることを登録しよう！
                 </p>
 
                 <div class="schedule-form">
@@ -129,6 +198,7 @@
                             <option value="課題">📚 課題</option>
                             <option value="小テスト">✏️ 小テスト</option>
                             <option value="記念日">🎂 記念日</option>
+                            <option value="やること">♡ やること</option>
                         </select>
                     </div>
 
