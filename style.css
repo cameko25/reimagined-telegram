@@ -1,53 +1,68 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Hachi+Maru+Pop&display=swap');
 
+/* =========================================
+   平成レトロ・ドーリーガーリー ToDo
+   Cherry Pink × Wine Red
+   ========================================= */
+
+/* カラー設定 */
+:root {
+    --milky-pink: #FBC7DB;
+    --baby-pink: #FAB4C9;
+    --candy-pink: #FA99B6;
+    --rose-pink: #F98AAB;
+    --peach-pink: #F4759C;
+    --cherry-pink: #E45882;
+    --dusty-rose: #E79EB6;
+    --light-pink: #FADCE7;
+
+    --deep-cherry: #9C0729;
+    --ruby-red: #B80D39;
+    --dark-wine: #78162A;
+    --bordeaux: #9C2942;
+
+    --ivory: #FDFEEE;
+    --milk-white: #FEFEF5;
+    --cream: #FCF6EF;
+
+    --text: #78162A;
+    --border: #E79EB6;
+}
+
+/* =========================================
+   基本設定・フォント
+   ========================================= */
+
 *,
 *::before,
 *::after {
+    box-sizing: border-box;
     font-family: "Hachi Maru Pop", cursive !important;
     font-weight: 400 !important;
-}
-
-/* =================================
-   キラキラ・ハローキティ風 ToDoアプリ
-   ================================= */
-
-:root {
-    --pink: #ff4f91;
-    --dark-pink: #e91e63;
-    --red: #f04468;
-    --light-pink: #ffe5ef;
-    --pale-pink: #fff7fa;
-    --white: #ffffff;
-    --text: #91415f;
-    --border: #ff9cbd;
-    --gold: #ffd76a;
-}
-
-/* 全体 */
-* {
-    box-sizing: border-box;
 }
 
 body {
     margin: 0;
     padding: 20px;
-    font-family:
-        "Hiragino Maru Gothic Pro",
-        "Yu Gothic UI",
-        "Meiryo",
-        sans-serif;
-    color: var(--text);
-    background:
-        radial-gradient(circle, #ffffff 2px, transparent 3px),
-        linear-gradient(135deg, #fff0f6, #ffd6e6, #fff5f8);
-    background-size: 35px 35px, 100% 100%;
     min-height: 100vh;
+    color: var(--text);
+
+    background-color: var(--ivory);
+    background-image:
+        url("./images/kawaii-bg.png"),
+        radial-gradient(circle, #ffffff 2px, transparent 3px),
+        linear-gradient(135deg, #FDFEEE, #FBC7DB);
+
+    background-position: center top, center, center;
+    background-size: 100% auto, 35px 35px, cover;
+    background-repeat: repeat-y, repeat, no-repeat;
+    background-attachment: fixed;
 }
 
-/* =================================
+/* =========================================
    ヘッダー
-   ================================= */
+   ========================================= */
 
 .main-header {
     position: relative;
@@ -55,79 +70,101 @@ body {
     padding: 35px 20px 25px;
     margin: 0 auto 25px;
     max-width: 1500px;
-    background: linear-gradient(135deg, #ff77aa, #ff3f86);
-    border: 5px solid white;
-    border-radius: 30px;
+
+    background: linear-gradient(
+        135deg,
+        #FA99B6,
+        #E45882 65%,
+        #B80D39
+    );
+
+    border: 5px solid var(--milk-white);
+    border-radius: 28px;
+
     box-shadow:
-        0 7px 0 #e92d70,
-        0 12px 25px #e77ca455;
+        0 0 0 3px var(--cherry-pink),
+        0 7px 0 var(--dark-wine),
+        0 12px 25px #9C072933;
+
     overflow: hidden;
 }
 
 .main-header::before {
-    content: "✦ ♡ ✧";
+    content: "♡ ✧ ♡ ✧ ♡";
     position: absolute;
-    top: 15px;
-    left: 25px;
-    color: white;
-    font-size: 25px;
+    top: 12px;
+    left: 18px;
+    color: #FFF4F7;
+    font-size: 22px;
+    text-shadow: 1px 2px 3px #9C072955;
 }
 
 .main-header::after {
-    content: "✧ ♡ ✦";
+    content: "✧ ♡ ✧ ♡ ✧";
     position: absolute;
+    right: 18px;
     bottom: 12px;
-    right: 25px;
-    color: white;
-    font-size: 25px;
+    color: #FFF4F7;
+    font-size: 22px;
 }
 
 .main-header h1 {
-    color: white;
+    color: var(--milk-white);
     font-size: clamp(30px, 5vw, 48px);
-    font-weight: 900;
     letter-spacing: 3px;
     text-shadow:
-        2px 3px 0 #d91e65,
-        0 0 10px #ffffff;
+        2px 3px 0 var(--deep-cherry),
+        0 0 8px white,
+        0 0 16px #FFDCE9;
     margin: 10px 0;
 }
 
 .main-header .subtitle {
-    color: white;
+    color: var(--milk-white);
     font-size: 14px;
-    font-weight: bold;
     letter-spacing: 2px;
 }
 
-
 /* ヘッダーのリボン */
+
 .top-ribbon {
     display: block;
     width: fit-content;
     margin: 0 auto 12px;
     padding: 8px 35px;
-    color: #e92b70;
-    background: white;
-    border: 3px solid #ffc2d9;
-    border-radius: 8px;
+
+    background: repeating-linear-gradient(
+        45deg,
+        #FBC7DB 0px,
+        #FBC7DB 8px,
+        #FEFEF5 8px,
+        #FEFEF5 16px
+    );
+
+    color: var(--deep-cherry);
+    border: 3px solid white;
+    border-radius: 10px;
+
     font-size: 19px;
-    font-weight: 900;
-    box-shadow: 0 4px 0 #e92b70;
+
+    box-shadow:
+        0 4px 0 var(--dark-wine),
+        0 0 8px #E4588266;
 }
 
 /* ヘッダー画像 */
+
 .main-header img {
     width: 120px;
     max-width: 100%;
     height: auto;
     margin-top: 10px;
-    filter: drop-shadow(0 4px 5px #b91d5c55);
+    filter: drop-shadow(0 4px 5px #9C072955);
 }
 
-/* =================================
+/* =========================================
    全体レイアウト
-   ================================= */
+   ========================================= */
 
 .dashboard {
     display: grid;
@@ -146,9 +183,9 @@ body {
     min-width: 0;
 }
 
-/* =================================
-   各カード共通
-   ================================= */
+/* =========================================
+   カード共通
+   ========================================= */
 
 .clock-section,
 .calendar-section,
@@ -160,66 +197,102 @@ body {
 .omikuji-section {
     position: relative;
     padding: 22px;
-    background: linear-gradient(145deg, #ffffff, #fff4f8);
-    border: 3px solid var(--border);
-    border-radius: 23px;
+
+    background: linear-gradient(
+        145deg,
+        var(--milk-white),
+        var(--light-pink)
+    );
+
+    border: 3px solid var(--dusty-rose);
+    border-radius: 20px;
+
     box-shadow:
-        0 5px 0 #f7a1c1,
-        0 8px 18px #e78caf30;
+        0 0 0 3px white,
+        0 5px 0 var(--dusty-rose),
+        0 8px 18px #9C294222;
+
     overflow: hidden;
 }
 
+/* カード上部の飾り */
+
+.clock-section::before,
+.calendar-section::before,
+.reminder-section::before,
+.todo-section::before,
+.event-section::before,
+.event-list-section::before,
+.countdown-section::before,
+.omikuji-section::before {
+    content: "✧  ♡  ✧  ♡  ✧";
+    display: block;
+    color: var(--cherry-pink);
+    font-size: 12px;
+    letter-spacing: 5px;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+/* 見出し */
+
 h2 {
-    color: var(--dark-pink);
+    color: var(--deep-cherry);
     font-size: 21px;
-    font-weight: 900;
     margin-top: 0;
     padding-bottom: 10px;
-    border-bottom: 2px dashed #ffb5d0;
+    border-bottom: 2px dotted var(--cherry-pink);
 }
 
 h2::before {
-    content: "♡ ";
-    color: var(--pink);
+    content: "♥ ";
+    color: var(--cherry-pink);
 }
 
-/* =================================
+/* =========================================
    時計
-   ================================= */
+   ========================================= */
 
 .clock-section {
     text-align: center;
-    background: linear-gradient(135deg, #ff80ae, #ff4e91);
+    background: linear-gradient(
+        140deg,
+        var(--cherry-pink),
+        var(--deep-cherry)
+    );
     color: white;
     border-color: white;
 }
 
 .clock-section h2 {
     color: white;
-    border-color: #ffffff88;
+    border-color: #FFFFFF88;
 }
 
 .clock-section h2::before {
     content: "✧ ";
+    color: white;
 }
 
 #currentDate {
     font-size: 15px;
-    font-weight: bold;
 }
 
 #currentTime {
+    color: white;
     font-size: 34px;
-    font-weight: 900;
-    text-shadow: 2px 3px 0 #d52a6b;
+    text-shadow:
+        2px 3px 0 var(--dark-wine),
+        0 0 10px white;
 }
 
-/* =================================
+/* =========================================
    カレンダー
-   ================================= */
+   ========================================= */
 
 .calendar-section {
     text-align: center;
+    background-color: var(--ivory);
 }
 
 .calendar-header {
@@ -231,20 +304,21 @@ h2::before {
 }
 
 .calendar-header button {
-    border: none;
-    background: var(--pink);
-    color: white;
-    border-radius: 50%;
     width: 32px;
     height: 32px;
-    font-weight: bold;
+    border: 2px solid white;
+    border-radius: 50%;
+    background: var(--cherry-pink);
+    color: white;
     cursor: pointer;
+    box-shadow: 0 3px 0 var(--dark-wine);
 }
 
 #monthTitle {
-    color: var(--dark-pink);
-    font-weight: 900;
+    color: var(--deep-cherry);
 }
+
+/* 曜日と日付 */
 
 .calendar-weekdays,
 #calendarDays {
@@ -254,101 +328,125 @@ h2::before {
 }
 
 .calendar-weekdays span {
-    color: var(--dark-pink);
-    font-weight: 900;
+    color: var(--deep-cherry);
     padding: 7px 0;
 }
 
-#calendarDays button {
-    border: 1px solid #ffc2d9;
-    background: white;
-    color: var(--text);
-    border-radius: 12px;
-    padding: 9px 2px;
-    cursor: pointer;
-    font-weight: bold;
+/* JavaScriptが作る日付の要素 */
+
+#calendarDays .calendar-day {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
     min-width: 0;
+    min-height: 38px;
+    padding: 7px 2px;
+
+    background: var(--milk-white);
+    color: var(--dark-wine);
+
+    border: 1px solid var(--dusty-rose);
+    border-radius: 10px;
+
+    cursor: pointer;
     transition: 0.2s;
 }
 
-#calendarDays button:hover {
-    background: #ffe0ec;
-    transform: scale(1.08);
+#calendarDays .calendar-day:hover {
+    background: var(--light-pink);
+    color: var(--deep-cherry);
+    transform: scale(1.06);
 }
 
-#calendarDays button.today {
-    border: 2px solid var(--red);
-    color: var(--red);
+#calendarDays .calendar-day.today {
+    border: 2px solid var(--ruby-red);
+    color: var(--ruby-red);
 }
 
-#calendarDays button.selected {
-    background: var(--pink);
+#calendarDays .calendar-day.selected {
+    background: linear-gradient(
+        135deg,
+        var(--candy-pink),
+        var(--cherry-pink)
+    );
     color: white;
-    border: 2px solid var(--dark-pink);
-    box-shadow: 0 2px 6px #ed4c8b66;
+    border: 2px solid var(--deep-cherry);
+    box-shadow: 0 3px 0 var(--dark-wine);
 }
 
-#calendarDays button.has-event,
-#calendarDays button.has-todo {
-    position: relative;
-}
-
-#calendarDays button.has-event::after,
-#calendarDays button.has-todo::after {
+#calendarDays .calendar-day.has-todo::after {
     content: "♥";
     display: block;
-    color: #ff5c98;
+    color: var(--cherry-pink);
     font-size: 9px;
 }
 
-/* =================================
+#calendarDays .calendar-day.selected.has-todo::after {
+    color: white;
+}
+
+/* =========================================
    明日の予定
-   ================================= */
+   ========================================= */
 
 #reminderToggle {
     width: 100%;
     padding: 13px;
-    border: 2px solid white;
-    border-radius: 15px;
-    background: linear-gradient(135deg, #ff72a8, #f52e7b);
+
+    background: linear-gradient(
+        135deg,
+        var(--candy-pink),
+        var(--cherry-pink),
+        var(--ruby-red)
+    );
+
     color: white;
+    border: 3px solid white;
+    border-radius: 14px;
+
     font-size: 16px;
-    font-weight: 900;
     cursor: pointer;
-    box-shadow: 0 4px 0 #d92368;
+
+    box-shadow:
+        0 4px 0 var(--dark-wine),
+        0 0 9px #E4588266;
 }
 
 #reminderMark {
-    color: #fff2a5;
+    color: #FFF1A8;
     font-size: 20px;
     margin-left: 5px;
 }
 
-.reminder-content {
+/* 明日の予定の開閉 */
+
+#reminderList {
     display: none;
     margin-top: 12px;
 }
 
-.reminder-content.open {
+#reminderList.open {
     display: block;
 }
 
-.reminder-content > div {
-    padding: 10px;
+#reminderList .reminder-item {
+    padding: 12px;
     margin-bottom: 8px;
-    background: #fff0f6;
-    border: 1px solid #ffb5d0;
+
+    background: var(--light-pink);
+    border: 2px dashed var(--cherry-pink);
     border-radius: 12px;
 }
 
-/* =================================
+/* =========================================
    ToDoリスト
-   ================================= */
+   ========================================= */
 
 #selectedDateTitle {
-    color: var(--dark-pink);
+    color: var(--deep-cherry);
     font-size: 19px;
-    font-weight: 900;
 }
 
 .todo-input-area {
@@ -360,38 +458,43 @@ h2::before {
     flex: 1;
     min-width: 0;
     padding: 13px;
-    border: 2px solid #ffb1cc;
-    border-radius: 13px;
-    background: #fffafd;
-    color: var(--text);
+
+    background: var(--milk-white);
+    color: var(--dark-wine);
+
+    border: 2px solid var(--dusty-rose);
+    border-radius: 12px;
+
     font-size: 15px;
     outline: none;
 }
 
 #todoInput:focus {
-    border-color: var(--pink);
-    box-shadow: 0 0 0 3px #ff9fc555;
+    border-color: var(--cherry-pink);
+    box-shadow: 0 0 0 3px #FA99B655;
 }
 
 #addButton {
     padding: 12px 22px;
-    border: 2px solid white;
+    border: 3px solid white;
     border-radius: 13px;
-    background: linear-gradient(135deg, #ff80b0, #ed327b);
-    color: white;
-    font-weight: 900;
-    cursor: pointer;
-    box-shadow: 0 4px 0 #c91c60;
-}
 
-#addButton:hover {
-    transform: translateY(-2px);
+    background: linear-gradient(
+        135deg,
+        var(--candy-pink),
+        var(--cherry-pink),
+        var(--ruby-red)
+    );
+
+    color: white;
+    cursor: pointer;
+
+    box-shadow: 0 4px 0 var(--dark-wine);
 }
 
 #count {
     margin: 18px 0;
-    color: var(--dark-pink);
-    font-weight: bold;
+    color: var(--deep-cherry);
 }
 
 #todoList {
@@ -404,72 +507,107 @@ h2::before {
     display: flex;
     align-items: center;
     gap: 10px;
+
     padding: 13px;
     margin-bottom: 10px;
-    background: white;
-    border: 2px solid #ffd0e0;
+
+    background: var(--milk-white);
+    border: 2px solid var(--milky-pink);
     border-radius: 14px;
-    box-shadow: 0 3px 0 #ffe1ec;
+
+    box-shadow: 0 3px 0 var(--peach-beige);
 }
 
 #todoList li input[type="checkbox"] {
-    accent-color: var(--pink);
+    accent-color: var(--cherry-pink);
     width: 19px;
     height: 19px;
     cursor: pointer;
 }
 
-#todoList li span {
+#todoList li .todo-text {
     flex: 1;
+    min-width: 0;
     overflow-wrap: anywhere;
 }
 
-#todoList li.completed span {
-    color: #c49aaa;
+#todoList li.completed .todo-text {
+    color: #C49AAA;
     text-decoration: line-through;
 }
 
-#todoList li button {
-    border: none;
-    border-radius: 10px;
+#todoList li button,
+#eventList button {
     padding: 7px 12px;
-    background: #ffe0eb;
-    color: #d92b6d;
-    font-weight: bold;
+
+    background: var(--light-pink);
+    color: var(--deep-cherry);
+
+    border: 1px solid var(--dusty-rose);
+    border-radius: 10px;
+
     cursor: pointer;
 }
 
-/* =================================
-   課題・小テスト・記念日 登録
-   ================================= */
+/* =========================================
+   課題・小テスト・記念日の登録
+   ========================================= */
+
+#eventForm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
 
 #eventType,
 #eventName,
 #eventDate {
     padding: 11px;
-    border: 2px solid #ffb5d0;
+
+    background: var(--milk-white);
+    color: var(--dark-wine);
+
+    border: 2px solid var(--dusty-rose);
     border-radius: 12px;
-    background: #fffafd;
-    color: var(--text);
+
     font-size: 14px;
-    margin: 5px;
-    max-width: 100%;
+    min-width: 0;
+}
+
+#eventName {
+    flex: 1;
+}
+
+#eventType:focus,
+#eventName:focus,
+#eventDate:focus {
+    outline: none;
+    border-color: var(--cherry-pink);
+    box-shadow: 0 0 0 3px #FA99B655;
 }
 
 #addEventButton {
     padding: 11px 20px;
-    border: 2px solid white;
-    border-radius: 13px;
-    background: linear-gradient(135deg, #ff75a9, #ec347a);
+
+    background: linear-gradient(
+        135deg,
+        var(--candy-pink),
+        var(--cherry-pink),
+        var(--ruby-red)
+    );
+
     color: white;
-    font-weight: 900;
+    border: 3px solid white;
+    border-radius: 13px;
+
     cursor: pointer;
-    box-shadow: 0 4px 0 #d92368;
+    box-shadow: 0 4px 0 var(--dark-wine);
 }
 
-/* =================================
-   登録したイベント一覧
-   ================================= */
+/* =========================================
+   登録済み予定一覧
+   ========================================= */
 
 #eventList {
     display: flex;
@@ -478,25 +616,47 @@ h2::before {
 }
 
 #eventList > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
     padding: 13px;
-    background: #fff0f6;
-    border: 2px solid #ffc0d7;
+
+    background: linear-gradient(
+        135deg,
+        var(--milk-white),
+        var(--light-pink)
+    );
+
+    border: 2px dashed var(--dusty-rose);
     border-radius: 14px;
 }
 
-#eventList button {
-    padding: 6px 12px;
-    border: none;
-    border-radius: 10px;
-    background: #ffdae8;
-    color: #c92366;
-    font-weight: bold;
-    cursor: pointer;
+#eventList .event-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
-/* =================================
+#eventList .event-type {
+    color: var(--cherry-pink);
+    font-size: 13px;
+}
+
+#eventList strong {
+    color: var(--deep-cherry);
+}
+
+#eventList small {
+    color: var(--dark-wine);
+}
+
+/* =========================================
    カウントダウン
-   ================================= */
+   ========================================= */
 
 #countdownList {
     display: flex;
@@ -504,77 +664,141 @@ h2::before {
     gap: 12px;
 }
 
-#countdownList > div {
+#countdownList .countdown-card {
     padding: 15px;
-    background: linear-gradient(135deg, #fff0f6, #ffe1ec);
-    border: 2px solid #ffb4d0;
+
+    background: linear-gradient(
+        135deg,
+        var(--light-pink),
+        var(--cream)
+    );
+
+    border: 2px solid var(--dusty-rose);
     border-radius: 15px;
+
+    box-shadow: 0 3px 0 var(--peach-beige);
 }
 
-#countdownList strong {
-    color: var(--dark-pink);
+.countdown-name {
+    color: var(--deep-cherry);
+    margin-bottom: 8px;
+}
+
+.countdown-label {
+    display: inline-block;
+    margin-right: 8px;
+    padding: 3px 8px;
+
+    background: var(--cherry-pink);
+    color: white;
+
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.countdown-date {
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.countdown-time {
+    color: var(--deep-cherry);
+    font-size: 15px;
 }
 
 #countdownList .urgent {
-    color: #e62958;
-    font-weight: 900;
+    border-color: var(--ruby-red);
+    background: linear-gradient(
+        135deg,
+        #FFE0E8,
+        #FBC7DB
+    );
 }
 
-/* =================================
+.countdown-expired {
+    color: var(--ruby-red);
+}
+
+/* =========================================
    今日のおみくじ
-   ================================= */
+   ========================================= */
 
 .omikuji-section {
     text-align: center;
-    background: linear-gradient(135deg, #fff8fb, #ffe3ed);
+
+    background: linear-gradient(
+        135deg,
+        #FDFEEE,
+        #FBC7DB
+    );
+
+    border-color: var(--cherry-pink);
 }
 
 #omikujiButton {
     padding: 14px 28px;
+
+    background: linear-gradient(
+        135deg,
+        var(--candy-pink),
+        var(--cherry-pink),
+        var(--ruby-red)
+    );
+
+    color: white;
     border: 3px solid white;
     border-radius: 18px;
-    background: linear-gradient(135deg, #ff79ad, #e82b72);
-    color: white;
-    font-size: 17px;
-    font-weight: 900;
-    cursor: pointer;
-    box-shadow: 0 5px 0 #c91c60;
-}
 
-#omikujiButton:hover {
-    transform: translateY(-2px);
+    font-size: 17px;
+    cursor: pointer;
+
+    box-shadow: 0 5px 0 var(--dark-wine);
 }
 
 #omikujiResult {
     margin-top: 18px;
     padding: 15px;
-    color: #d72c70;
+
+    color: var(--deep-cherry);
     font-size: 18px;
-    font-weight: 900;
-    background: white;
-    border: 2px dashed #ff9fc2;
+
+    background: var(--milk-white);
+    border: 2px dashed var(--cherry-pink);
     border-radius: 15px;
+
+    box-shadow: 0 3px 0 var(--peach-beige);
 }
 
-/* =================================
-   ボタン共通
-   ================================= */
+#omikujiResult .fortune-message {
+    font-size: 14px;
+}
+
+/* =========================================
+   共通ボタン
+   ========================================= */
 
 button {
     transition: 0.2s ease;
 }
 
 button:hover {
-    filter: brightness(1.04);
+    filter: brightness(1.08);
 }
 
 button:active {
     transform: scale(0.97);
 }
 
-/* =================================
+.empty-message {
+    color: #B77A91;
+    text-align: center;
+    font-size: 13px;
+    padding: 10px;
+}
+
+/* =========================================
    きらきら装飾
-   ================================= */
+   ========================================= */
 
 .clock-section::after,
 .calendar-section::after,
@@ -584,14 +808,14 @@ button:active {
     position: absolute;
     top: 10px;
     right: 15px;
-    color: #ff9fc2;
+    color: #FF9FC2;
     font-size: 23px;
     pointer-events: none;
 }
 
-/* =================================
+/* =========================================
    スマートフォン対応
-   ================================= */
+   ========================================= */
 
 @media (max-width: 850px) {
     .dashboard {
@@ -614,7 +838,7 @@ button:active {
     }
 
     .main-header h1 {
-        font-size: 29px;
+        font-size: 28px;
     }
 
     .left-sidebar {
@@ -629,16 +853,21 @@ button:active {
         width: 100%;
     }
 
-    #eventType,
-    #eventName,
-    #eventDate {
-        width: 100%;
-        margin: 5px 0;
+    #eventForm {
+        flex-direction: column;
+        align-items: stretch;
     }
 
+    #eventType,
+    #eventName,
+    #eventDate,
     #addEventButton {
         width: 100%;
-        margin-top: 8px;
+        margin: 0;
+    }
+
+    #eventList > div {
+        align-items: flex-start;
     }
 
     .clock-section,
@@ -651,503 +880,4 @@ button:active {
     .omikuji-section {
         padding: 16px;
     }
-}
-
-
-/* =========================================
-   平成レトロ・ドーリーガーリー デザイン
-   Cherry Pink × Wine Red
-   ========================================= */
-
-@import url('https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500;600&family=M+PLUS+Rounded+1c:wght@400;500;700;800;900&display=swap');
-
-:root {
-    --milky-pink: #FBC7DB;
-    --baby-pink: #FAB4C9;
-    --candy-pink: #FA99B6;
-    --rose-pink: #F98AAB;
-    --peach-pink: #F4759C;
-    --cherry-pink: #E45882;
-    --dusty-rose: #E79EB6;
-    --light-pink: #FADCE7;
-
-    --deep-cherry: #9C0729;
-    --ruby-red: #B80D39;
-    --rose-red: #B0324D;
-    --raspberry: #C63557;
-    --strawberry: #C74B67;
-    --dark-wine: #78162A;
-    --bordeaux: #9C2942;
-
-    --ivory: #FDFEEE;
-    --milk-white: #FEFEF5;
-    --cream: #FCF6EF;
-    --vanilla: #FBFAE9;
-    --ecru: #F4EFE3;
-
-    --milk-red: #F9C4C7;
-    --rose-beige: #E8C3C5;
-    --peach-beige: #F4DDDA;
-    --greige: #CEB5B2;
-    --mauve-pink: #E8B0BE;
-}
-
-
-/* =========================================
-   平成レトロ・ガーリーな背景画像
-   ========================================= */
-
-body {
-    background-color: #FDFEEE;
-    background-image: url("images/kawaii-bg.png");
-    background-position: top center;
-    background-size: 100% auto;
-    background-repeat: repeat-y;
-    background-attachment: fixed;
-
-    color: var(--dark-wine);
-    font-family: "M PLUS Rounded 1c", sans-serif;
-    font-weight: 500;
-}
-
-
-/* =========================================
-   ヘッダー
-   ========================================= */
-
-.main-header {
-    background:
-        linear-gradient(135deg, #FA99B6, #E45882 65%, #B80D39);
-    border: 5px solid var(--milk-white);
-    border-radius: 28px;
-    box-shadow:
-        0 0 0 3px var(--cherry-pink),
-        0 7px 0 var(--dark-wine),
-        0 12px 25px #9C072933;
-    position: relative;
-    overflow: hidden;
-}
-
-/* チェック柄の装飾 */
-.main-header::before {
-    content: "♡ ✧ ♡ ✧ ♡";
-    position: absolute;
-    top: 12px;
-    left: 18px;
-    color: #FFF4F7;
-    font-size: 22px;
-    text-shadow: 1px 2px 3px #9C072955;
-}
-
-.main-header::after {
-    content: "✧ ♡ ✧ ♡ ✧";
-    position: absolute;
-    right: 18px;
-    bottom: 12px;
-    color: #FFF4F7;
-    font-size: 22px;
-}
-
-.main-header h1 {
-    font-family: "Kiwi Maru", sans-serif;
-    color: var(--milk-white);
-    font-weight: 600;
-    letter-spacing: 3px;
-    text-shadow:
-        2px 3px 0 var(--deep-cherry),
-        0 0 8px white,
-        0 0 16px #FFDCE9;
-}
-
-.main-header .subtitle {
-    color: var(--milk-white);
-    font-weight: 700;
-    letter-spacing: 2px;
-}
-
-/* リボン */
-.top-ribbon {
-    background:
-        repeating-linear-gradient(
-            45deg,
-            #FBC7DB 0px,
-            #FBC7DB 8px,
-            #FEFEF5 8px,
-            #FEFEF5 16px
-        );
-    color: var(--deep-cherry);
-    border: 3px solid white;
-    border-radius: 10px;
-    box-shadow:
-        0 4px 0 var(--dark-wine),
-        0 0 8px #E4588266;
-    font-family: "Kiwi Maru", sans-serif;
-}
-
-/* =========================================
-   カード共通
-   ========================================= */
-
-.clock-section,
-.calendar-section,
-.reminder-section,
-.todo-section,
-.event-section,
-.event-list-section,
-.countdown-section,
-.omikuji-section {
-    background: linear-gradient(
-        145deg,
-        var(--milk-white),
-        var(--light-pink)
-    );
-    border: 3px solid var(--dusty-rose);
-    border-radius: 20px;
-    box-shadow:
-        0 0 0 3px white,
-        0 5px 0 var(--dusty-rose),
-        0 8px 18px #9C294222;
-    position: relative;
-}
-
-/* カードのレース風ふち */
-.clock-section::before,
-.calendar-section::before,
-.reminder-section::before,
-.todo-section::before,
-.event-section::before,
-.event-list-section::before,
-.countdown-section::before,
-.omikuji-section::before {
-    content: "✧  ♡  ✧  ♡  ✧";
-    display: block;
-    color: var(--cherry-pink);
-    font-size: 12px;
-    letter-spacing: 5px;
-    text-align: center;
-    margin-bottom: 10px;
-}
-
-/* 見出し */
-h2 {
-    color: var(--deep-cherry);
-    font-family: "Kiwi Maru", sans-serif;
-    font-weight: 600;
-    border-bottom: 2px dotted var(--cherry-pink);
-}
-
-h2::before {
-    content: "♥ ";
-    color: var(--cherry-pink);
-}
-
-/* =========================================
-   時計
-   ========================================= */
-
-.clock-section {
-    background: linear-gradient(
-        140deg,
-        var(--cherry-pink),
-        var(--deep-cherry)
-    );
-    color: white;
-    border-color: white;
-}
-
-.clock-section h2,
-.clock-section #currentDate,
-.clock-section #currentTime {
-    color: white;
-}
-
-.clock-section h2 {
-    border-color: #FFFFFF88;
-}
-
-#currentTime {
-    font-family: "Kiwi Maru", sans-serif;
-    font-size: 35px;
-    text-shadow:
-        2px 3px 0 var(--dark-wine),
-        0 0 10px white;
-}
-
-/* =========================================
-   カレンダー
-   ========================================= */
-
-.calendar-section {
-    background-color: var(--ivory);
-}
-
-#monthTitle {
-    color: var(--deep-cherry);
-    font-family: "Kiwi Maru", sans-serif;
-}
-
-.calendar-weekdays span {
-    color: var(--deep-cherry);
-    font-weight: 900;
-}
-
-#calendarDays button {
-    background: var(--milk-white);
-    color: var(--dark-wine);
-    border: 1px solid var(--dusty-rose);
-    border-radius: 10px;
-    font-family: "M PLUS Rounded 1c", sans-serif;
-    box-shadow: 0 2px 0 #E79EB655;
-}
-
-#calendarDays button:hover {
-    background: var(--light-pink);
-    color: var(--deep-cherry);
-}
-
-#calendarDays button.today {
-    border: 2px solid var(--ruby-red);
-    color: var(--ruby-red);
-}
-
-#calendarDays button.selected {
-    background: linear-gradient(
-        135deg,
-        var(--candy-pink),
-        var(--cherry-pink)
-    );
-    color: white;
-    border: 2px solid var(--deep-cherry);
-    box-shadow: 0 3px 0 var(--dark-wine);
-}
-
-#calendarDays button.has-event::after,
-#calendarDays button.has-todo::after {
-    color: var(--deep-cherry);
-}
-
-/* =========================================
-   明日の予定
-   ========================================= */
-
-#reminderToggle,
-#addButton,
-#addEventButton,
-#omikujiButton {
-    background: linear-gradient(
-        135deg,
-        var(--candy-pink),
-        var(--cherry-pink),
-        var(--ruby-red)
-    );
-    color: white;
-    border: 3px solid white;
-    border-radius: 14px;
-    font-family: "Kiwi Maru", sans-serif;
-    font-weight: 600;
-    box-shadow:
-        0 4px 0 var(--dark-wine),
-        0 0 9px #E4588266;
-    text-shadow: 1px 1px 2px #78162A66;
-}
-
-#reminderToggle:hover,
-#addButton:hover,
-#addEventButton:hover,
-#omikujiButton:hover {
-    filter: brightness(1.08);
-    box-shadow:
-        0 4px 0 var(--dark-wine),
-        0 0 15px #FA99B6;
-}
-
-#reminderMark {
-    color: #FFF1A8;
-    text-shadow: 0 0 7px white;
-}
-
-.reminder-content.open {
-    display: block;
-}
-
-.reminder-content > div {
-    background: var(--light-pink);
-    border: 2px dashed var(--cherry-pink);
-    border-radius: 12px;
-}
-
-/* =========================================
-   入力欄
-   ========================================= */
-
-#todoInput,
-#eventName,
-#eventDate,
-#eventType {
-    background: var(--milk-white);
-    color: var(--dark-wine);
-    border: 2px solid var(--dusty-rose);
-    border-radius: 12px;
-    font-family: "M PLUS Rounded 1c", sans-serif;
-    font-weight: 500;
-}
-
-#todoInput:focus,
-#eventName:focus,
-#eventDate:focus,
-#eventType:focus {
-    outline: none;
-    border-color: var(--cherry-pink);
-    box-shadow: 0 0 0 3px #FA99B655;
-}
-
-/* =========================================
-   ToDoリスト
-   ========================================= */
-
-#selectedDateTitle,
-#count {
-    color: var(--deep-cherry);
-    font-family: "Kiwi Maru", sans-serif;
-}
-
-#todoList li {
-    background: var(--milk-white);
-    border: 2px solid var(--milky-pink);
-    border-radius: 14px;
-    box-shadow: 0 3px 0 var(--peach-beige);
-    color: var(--dark-wine);
-}
-
-#todoList li input[type="checkbox"] {
-    accent-color: var(--cherry-pink);
-}
-
-#todoList li button,
-#eventList button {
-    background: var(--light-pink);
-    color: var(--deep-cherry);
-    border: 1px solid var(--dusty-rose);
-    border-radius: 10px;
-    font-family: "Kiwi Maru", sans-serif;
-}
-
-/* =========================================
-   イベント・課題・小テスト
-   ========================================= */
-
-#eventList > div {
-    background: linear-gradient(
-        135deg,
-        var(--milk-white),
-        var(--light-pink)
-    );
-    border: 2px dashed var(--dusty-rose);
-    border-radius: 14px;
-}
-
-/* =========================================
-   カウントダウン
-   ========================================= */
-
-#countdownList > div {
-    background: linear-gradient(
-        135deg,
-        var(--light-pink),
-        var(--cream)
-    );
-    border: 2px solid var(--dusty-rose);
-    border-radius: 15px;
-    box-shadow: 0 3px 0 var(--peach-beige);
-}
-
-#countdownList strong {
-    color: var(--deep-cherry);
-}
-
-/* =========================================
-   おみくじ
-   ========================================= */
-
-.omikuji-section {
-    background:
-        linear-gradient(135deg, #FDFEEE, #FBC7DB);
-    border-color: var(--cherry-pink);
-}
-
-#omikujiResult {
-    color: var(--deep-cherry);
-    background: var(--milk-white);
-    border: 2px dashed var(--cherry-pink);
-    border-radius: 15px;
-    font-family: "Kiwi Maru", sans-serif;
-    box-shadow: 0 3px 0 var(--peach-beige);
-}
-
-/* =========================================
-   フォント統一
-   ========================================= */
-
-button,
-input,
-select,
-textarea {
-    font-family: "M PLUS Rounded 1c", sans-serif;
-}
-
-#todoList,
-#eventList,
-#countdownList,
-#reminderList {
-    font-family: "M PLUS Rounded 1c", sans-serif;
-}
-
-h1,
-h2,
-h3,
-.top-ribbon,
-#selectedDateTitle,
-#omikujiResult {
-    font-family: "Kiwi Maru", sans-serif;
-}
-
-/* =========================================
-   スマートフォン対応
-   ========================================= */
-
-@media (max-width: 850px) {
-    .dashboard {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 600px) {
-    .main-header h1 {
-        font-size: 28px;
-    }
-
-    .todo-input-area {
-        flex-direction: column;
-    }
-
-    #addButton {
-        width: 100%;
-    }
-
-    #eventType,
-    #eventName,
-    #eventDate {
-        width: 100%;
-        margin: 5px 0;
-    }
-}
-
-/* 背景画像を表示 */
-body {
-    background-image: url("./images/kawaii-bg.png") !important;
-    background-size: cover;
-    background-position: center top;
-    background-repeat: repeat-y;
-    background-attachment: fixed;
-    background-color: #FDFEEE;
 }
