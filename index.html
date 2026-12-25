@@ -1,58 +1,54 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Lovely ToDo 🎀</title>
+    <title>My Lovely ToDo</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-    <div class="decoration decoration-one">♡</div>
-    <div class="decoration decoration-two">✧</div>
-    <div class="decoration decoration-three">♡</div>
-    <div class="decoration decoration-four">✧</div>
+    <!-- 飾り -->
+    <div class="decoration-one">♡</div>
+    <div class="decoration-two">✧</div>
+    <div class="decoration-three">♡</div>
 
+    <!-- ヘッダー -->
     <header class="main-header">
-        <div class="top-ribbon">🎀 MY LOVELY DAILY 🎀</div>
-        <h1>My ToDo List</h1>
-        <p class="subtitle">♡ Make every day special ♡</p>
-        <img src="images/sample.png"
-             alt="ToDoリストのイラスト"
-             width="120">
+        <div class="top-ribbon">♡ MY LITTLE PLANNER ♡</div>
+
+        <h1>My Lovely ToDo</h1>
+        <p>毎日の予定を、かわいくたのしく。</p>
+
+        <img
+            src="images/sample.png"
+            alt="ToDoリストのイラスト"
+            class="header-image"
+        >
     </header>
 
+    <!-- メインコンテンツ -->
     <main class="dashboard">
 
-        <!-- 左側メニュー -->
+        <!-- 左側 -->
         <aside class="left-sidebar">
 
-            <!-- 現在時刻 -->
-            <section class="clock-section">
-                <div class="section-title">
-                    <span>🎀</span>
-                    <h2>Lovely Clock</h2>
-                </div>
-
+            <!-- 時計 -->
+            <section class="panel clock-panel">
+                <h2>いまの時間</h2>
                 <p id="currentDate"></p>
-                <div id="currentTime">00:00:00</div>
-                <p class="clock-message">
-                    ♡ 今日も素敵な一日にしよう ♡
-                </p>
+                <p id="currentTime">--:--:--</p>
             </section>
 
             <!-- カレンダー -->
-            <section class="calendar-section">
-                <div class="section-title">
-                    <span>🎀</span>
-                    <h2>My Calendar</h2>
-                </div>
+            <section class="panel calendar-panel">
+                <h2>カレンダー</h2>
 
-                <div class="month-navigation">
-                    <button id="prevMonth">♡</button>
+                <div class="calendar-header">
+                    <button id="prevMonth" type="button">‹</button>
                     <h3 id="monthTitle"></h3>
-                    <button id="nextMonth">♡</button>
+                    <button id="nextMonth" type="button">›</button>
                 </div>
 
                 <div class="calendar-weekdays">
@@ -63,149 +59,125 @@
                     <div>木</div>
                     <div>金</div>
                     <div>土</div>
-　             </div>
+                </div>
 
                 <div id="calendarDays" class="calendar-days"></div>
-
-                <p class="calendar-note">
-                    ♡ 日付を選んで予定をチェックしてね ♡
-                </p>
             </section>
 
-            <!-- 明日が期限の予定 -->
-            <section class="reminder-section">
-    <button id="reminderToggle" class="reminder-toggle">
-        🎀 明日の予定
-        <span id="reminderMark"></span>
-        <span class="toggle-arrow">▼</span>
-    </button>
+            <!-- 明日の予定 -->
+            <section class="panel reminder-panel">
+                <h2>明日の予定</h2>
 
-    <div id="reminderList" class="reminder-content">
-    </div>
-</section>
+                <button
+                    id="reminderToggle"
+                    type="button"
+                    aria-expanded="false"
+                >
+                    明日の予定をひらく ♡
+                </button>
+
+                <div id="reminderContent" class="reminder-content">
+                    <div id="reminderList"></div>
+                </div>
+            </section>
 
         </aside>
 
-        <!-- 右側メインエリア -->
+        <!-- 右側 -->
         <div class="right-content">
 
-            <!-- 今日のToDo -->
-            <section class="todo-section">
-                <div class="section-title">
-                    <span>🎀</span>
-                    <h2>Today's ToDo</h2>
-                    <span>🎀</span>
-                </div>
+            <!-- ToDoリスト -->
+            <section class="panel todo-panel">
+                <h2 id="selectedDateTitle">今日のToDo</h2>
 
-                <h3 id="selectedDateTitle"></h3>
+                <form id="todoForm">
+                    <input
+                        type="text"
+                        id="todoInput"
+                        placeholder="やることを入力"
+                        autocomplete="off"
+                    >
 
-                <div class="input-area">
-                    <input type="text"
-                           id="todoInput"
-                           placeholder="やることを入力してね ♡">
-                    <button id="addButton">＋ 追加</button>
-                </div>
+                    <button id="addButton" type="submit">
+                        追加 ♡
+                    </button>
+                </form>
 
-                <p id="count">残り 0 件 ♡</p>
+                <p id="count">
+                    残り 0 件（全部で 0 件）
+                </p>
+
                 <ul id="todoList"></ul>
             </section>
 
-            <!-- スケジュール登録 -->
-            <section class="event-section">
-                <div class="section-title">
-                    <span>🎀</span>
-                    <h2>Schedule</h2>
-                    <span>🎀</span>
-                </div>
+            <!-- 予定登録 -->
+            <section class="panel event-panel">
+                <h2>課題・小テスト・記念日を登録</h2>
 
-                <p class="form-description">
-                    課題・小テスト・記念日を登録しよう！
-                </p>
+                <form id="eventForm">
 
-                <div class="schedule-form">
-                    <div>
-                        <label for="eventType">予定の種類</label>
-                        <select id="eventType">
-                            <option value="課題">📚 課題</option>
-                            <option value="小テスト">✏️ 小テスト</option>
-                            <option value="記念日">🎂 記念日</option>
-                        </select>
-                    </div>
+                    <label for="eventType">種類</label>
+                    <select id="eventType">
+                        <option value="課題">課題</option>
+                        <option value="小テスト">小テスト</option>
+                        <option value="記念日">記念日</option>
+                    </select>
 
-                    <div>
-                        <label for="eventName">予定の名前</label>
-                        <input type="text"
-                               id="eventName"
-                               placeholder="例：数学の課題提出 ♡">
-                    </div>
+                    <label for="eventName">名前</label>
+                    <input
+                        type="text"
+                        id="eventName"
+                        placeholder="予定の名前を入力"
+                    >
 
-                    <div>
-                        <label for="eventDate">日付</label>
-                        <input type="date" id="eventDate">
-                    </div>
+                    <label for="eventDate">日付</label>
+                    <input
+                        type="date"
+                        id="eventDate"
+                    >
 
-                    <button id="addEventButton">
-                        🎀 予定を登録する
+                    <button id="addEventButton" type="submit">
+                        登録する ♡
                     </button>
-                </div>
+
+                </form>
             </section>
 
             <!-- 登録済み予定 -->
-            <section class="event-list-section">
-                <div class="section-title">
-                    <span>🎀</span>
-                    <h2>Registered Events</h2>
-                    <span>🎀</span>
-                </div>
-
+            <section class="panel event-list-panel">
+                <h2>登録した予定</h2>
                 <div id="eventList"></div>
             </section>
 
-            <!-- 期限カウントダウン -->
-            <section class="countdown-section">
-                <div class="section-title">
-                    <span>🎀</span>
-                    <h2>Deadline Countdown</h2>
-                    <span>🎀</span>
-                </div>
-
-                <p class="form-description">
-                    課題や小テストまで、あとどのくらい？
-                </p>
-
-                <div id="countdownList">
-                    <p class="empty-message">
-                        予定を登録するとカウントダウンが表示されるよ ♡
-                    </p>
-                </div>
+            <!-- カウントダウン -->
+            <section class="panel countdown-panel">
+                <h2>提出期限までのカウントダウン</h2>
+                <p>課題の提出日まで、あとどのくらい？</p>
+                <div id="countdownList"></div>
             </section>
 
-            <!-- 今日のおみくじ -->
-            <section class="omikuji-section">
-                <h2>🎀 今日のおみくじ 🎀</h2>
-                <p class="omikuji-description">
-                    今日の運勢を占ってみよう♡
-                </p>
+            <!-- おみくじ -->
+            <section class="panel omikuji-panel">
+                <h2>今日のおみくじ</h2>
+                <p>今日の運勢を占ってみよう！</p>
 
-                <div id="omikujiResult" class="omikuji-result">
-                    <p>今日の運勢は……？</p>
-                    <span>🎁</span>
-                </div>
-
-                <button id="omikujiButton"
-                        class="omikuji-button">
+                <button id="omikujiButton" type="button">
                     おみくじを引く ♡
                 </button>
+
+                <div id="omikujiResult"></div>
+                <p>今日もすてきな一日になりますように ✧</p>
             </section>
 
         </div>
     </main>
 
+    <!-- フッター -->
     <footer>
-        <p>♡ Every day is a lovely day ♡</p>
-        <p>Made with love and ribbons 🎀</p>
+        <p>♡ Have a lovely day! ♡</p>
     </footer>
 
     <script src="script.js"></script>
+
 </body>
 </html>
