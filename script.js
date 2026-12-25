@@ -218,10 +218,12 @@ function displayCalendar() {
 
     const firstDay = new Date(year, month, 1).getDay();
     const lastDate = new Date(year, month + 1, 0).getDate();
+    const todayString = formatDate(new Date());
 
     // 月の最初の日までの空白
     for (let i = 0; i < firstDay; i++) {
         const blank = document.createElement("div");
+        blank.classList.add("calendar-empty");
         calendarDays.appendChild(blank);
     }
 
@@ -230,13 +232,13 @@ function displayCalendar() {
         const date = new Date(year, month, day);
         const dateString = formatDate(date);
 
-        const dayElement = document.createElement("div");
-
+        const dayElement = document.createElement("button");
+        dayElement.type = "button";
         dayElement.classList.add("calendar-day");
         dayElement.textContent = day;
 
         // 今日の日付
-        if (dateString === formatDate(new Date())) {
+        if (dateString === todayString) {
             dayElement.classList.add("today");
         }
 
@@ -245,17 +247,23 @@ function displayCalendar() {
             dayElement.classList.add("selected");
         }
 
-        // ToDoや予定がある日
+        // ToDoと予定をそれぞれ判定してクラスを付ける
         const hasTodo = todos.some(
             todo => todo.date === dateString
+        ) || routines.some(
+            routine => isRoutineScheduledOnDate(routine, dateString)
         );
 
         const hasEvent = events.some(
             event => event.date === dateString
         );
 
-        if (hasTodo || hasEvent) {
+        if (hasTodo) {
             dayElement.classList.add("has-todo");
+        }
+
+        if (hasEvent) {
+            dayElement.classList.add("has-event");
         }
 
         // 日付をクリックしたとき
@@ -265,20 +273,49 @@ function displayCalendar() {
             displayCalendar();
             displayTodos();
 
-            eventDate.value = selectedDate;
         });
 
         calendarDays.appendChild(dayElement);
     }
 }
 
+// 前月・翌月ボタンのクリック処理
+prevMonth.addEventListener("click", () => {
+    currentMonth.setMonth(currentMonth.getMonth() - 1);
+    displayCalendar();
+});
+
+nextMonth.addEventListener("click", () => {
+    currentMonth.setMonth(currentMonth.getMonth() + 1);
+    displayCalendar();
+});
 
 // ================================
-// ToDo表示
+// ToDoの絞り込み設定＆表示
 // ================================
+
+let todoFilter = "all"; // "all"（すべて）, "active"（未完了）, "completed"（完了）
+const filterButtons = document.querySelectorAll(".filter-button");
+
+function setTodoFilter(nextFilter) {
+    todoFilter = nextFilter;
+
+    filterButtons.forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.filter === todoFilter);
+    });
+
+    displayTodos();
+}
+
+filterButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        setTodoFilter(button.dataset.filter);
+    });
+});
 
 function displayTodos() {
     todoList.innerHTML = "";
+    syncRoutinesForDate(selectedDate); // ← この1行を追加
 
     selectedDateTitle.textContent =
         `♡ ${selectedDate.replaceAll("-", "/")} ♡`;
@@ -287,7 +324,38 @@ function displayTodos() {
         todo => todo.date === selectedDate
     );
 
-    selectedTodos.forEach(todo => {
+    // 未完了を上に、完了済みを下に並べる
+    const sortedTodos = [...selectedTodos].sort(
+        (a, b) => Number(Boolean(a.completed)) - Number(Boolean(b.completed))
+    );
+
+    // 選択中のボタンに合わせて絞り込む
+    const filteredTodos = sortedTodos.filter(todo => {
+        if (todoFilter === "active") {
+            return !todo.completed;
+        }
+        if (todoFilter === "completed") {
+            return todo.completed;
+        }
+        return true;
+    });
+
+    if (filteredTodos.length === 0) {
+        const emptyItem = document.createElement("li");
+        emptyItem.classList.add("empty-message");
+
+        if (selectedTodos.length === 0) {
+            emptyItem.textContent = "この日のToDoはまだありません ♡";
+        } else if (todoFilter === "active") {
+            emptyItem.textContent = "未完了のToDoはありません ♡";
+        } else {
+            emptyItem.textContent = "完了したToDoはまだありません ♡";
+        }
+
+        todoList.appendChild(emptyItem);
+    }
+
+    filteredTodos.forEach(todo => {
         const li = document.createElement("li");
 
         if (todo.completed) {
@@ -305,6 +373,14 @@ function displayTodos() {
             saveTodos();
             displayTodos();
             displayCalendar();
+
+            if (todo.completed) {
+                const dayTodos = todos.filter(item => item.date === selectedDate);
+                const allDone = dayTodos.length > 0 && dayTodos.every(item => item.completed);
+                if (allDone) {
+                    launchCelebration();
+                }
+            }
         });
 
         // ToDoの文字
@@ -318,6 +394,20 @@ function displayTodos() {
         deleteButton.classList.add("delete-button");
 
         deleteButton.addEventListener("click", () => {
+
+            if (todo.routineId) {
+                const targetRoutine = routines.find(item => item.id === todo.routineId);
+                if (targetRoutine) {
+                    if (!Array.isArray(targetRoutine.skippedDates)) {
+                        targetRoutine.skippedDates = [];
+                    }
+                    if (!targetRoutine.skippedDates.includes(todo.date)) {
+                        targetRoutine.skippedDates.push(todo.date);
+                        saveRoutines();
+                    }
+                }
+            }
+
             todos = todos.filter(item => item !== todo);
 
             saveTodos();
@@ -327,17 +417,28 @@ function displayTodos() {
 
         li.appendChild(checkbox);
         li.appendChild(text);
+
+        if (todo.routineId) {
+            const routineTag = document.createElement("span");
+            routineTag.classList.add("routine-tag");
+            routineTag.textContent = "ルーティン";
+            li.appendChild(routineTag);
+        }
+
         li.appendChild(deleteButton);
 
         todoList.appendChild(li);
     });
 
-    // 残りのToDo数
+    // 絞り込み中も、その日の全ToDoから件数を数える
     const remaining = selectedTodos.filter(
         todo => !todo.completed
     ).length;
+    const completedCount = selectedTodos.length - remaining;
 
-    count.textContent = `残り ${remaining} 件 ♡`;
+    count.textContent = `残り ${remaining} 件 ♡（完了 ${completedCount} 件）`;
+
+    updateProgress(selectedTodos);
 }
 
 
@@ -363,7 +464,11 @@ function addTodo() {
 
     todoInput.value = "";
 
-    displayTodos();
+    if (todoFilter === "completed") {
+        setTodoFilter("all");
+    } else {
+        displayTodos();
+    }
     displayCalendar();
 
     // 入力欄にカーソルを戻す
@@ -378,7 +483,6 @@ todoInput.addEventListener("keydown", event => {
         addTodo();
     }
 });
-
 
 // ================================
 // 予定の登録
@@ -396,6 +500,37 @@ function addEvent() {
 
     if (date === "") {
         alert("日付を選択してね ♡");
+        return;
+    }
+
+    // 「やること」は、指定した日付のただのToDoとして追加する
+    if (type === "やること") {
+        todos.push({
+            text: name,
+            completed: false,
+            date: date
+        });
+
+        saveTodos();
+
+        eventName.value = "";
+
+        selectedDate = date;
+
+        const selected = new Date(date + "T12:00:00");
+
+        currentMonth = new Date(
+            selected.getFullYear(),
+            selected.getMonth(),
+            1
+        );
+
+        displayCalendar();
+        if (todoFilter === "completed") {
+            setTodoFilter("all");
+        } else {
+            displayTodos();
+        }
         return;
     }
 
@@ -431,6 +566,14 @@ function addEvent() {
 
 addEventButton.addEventListener("click", addEvent);
 
+// 予定の種類に合わせて入力欄の例を切り替える
+eventType.addEventListener("change", () => {
+    if (eventType.value === "やること") {
+        eventName.placeholder = "例：プリント整理、部屋の片付け ♡";
+    } else {
+        eventName.placeholder = "例：数学の課題提出 ♡";
+    }
+});
 
 // ================================
 // 登録済み予定の表示
@@ -675,6 +818,337 @@ function drawOmikuji() {
 
 omikujiButton.addEventListener("click", drawOmikuji);
 
+// ================================
+// 繰り返し（ルーティン）登録
+// ================================
+
+const routineInput = document.getElementById("routineInput");
+const addRoutineButton = document.getElementById("addRoutineButton");
+const routineDaysArea = document.getElementById("routineDaysArea");
+const routineList = document.getElementById("routineList");
+const routineFrequencyRadios = document.querySelectorAll('input[name="routineFrequency"]');
+
+let routines = JSON.parse(localStorage.getItem("routines")) || [];
+
+function saveRoutines() {
+    localStorage.setItem("routines", JSON.stringify(routines));
+}
+
+function parseDateString(dateString) {
+    const [year, month, day] = dateString.split("-").map(Number);
+    return new Date(year, month - 1, day);
+}
+
+function isRoutineScheduledOnDate(routine, dateString) {
+    if (routine.startDate && dateString < routine.startDate) {
+        return false;
+    }
+
+    if (Array.isArray(routine.skippedDates) && routine.skippedDates.includes(dateString)) {
+        return false;
+    }
+
+    if (routine.frequency === "daily") {
+        return true;
+    }
+
+    if (routine.frequency === "weekly") {
+        const dayOfWeek = parseDateString(dateString).getDay();
+        return Array.isArray(routine.days) && routine.days.includes(dayOfWeek);
+    }
+
+    return false;
+}
+
+function syncRoutinesForDate(dateString) {
+    let added = false;
+
+    routines.forEach(routine => {
+        if (!isRoutineScheduledOnDate(routine, dateString)) {
+            return;
+        }
+
+        const alreadyExists = todos.some(
+            todo => todo.date === dateString && todo.routineId === routine.id
+        );
+
+        if (!alreadyExists) {
+            todos.push({
+                text: routine.text,
+                completed: false,
+                date: dateString,
+                routineId: routine.id
+            });
+            added = true;
+        }
+    });
+
+    if (added) {
+        saveTodos();
+    }
+}
+
+function updateRoutineDaysVisibility() {
+    if (!routineDaysArea) {
+        return;
+    }
+    const checked = document.querySelector('input[name="routineFrequency"]:checked');
+    routineDaysArea.classList.toggle("hidden", !checked || checked.value !== "weekly");
+}
+
+function displayRoutines() {
+    if (!routineList) {
+        return;
+    }
+
+    routineList.innerHTML = "";
+
+    if (routines.length === 0) {
+        routineList.innerHTML =
+            '<p class="empty-message">登録しているルーティンはまだありません ♡</p>';
+        return;
+    }
+
+    const dayLabels = ["日", "月", "火", "水", "木", "金", "土"];
+
+    routines.forEach(routine => {
+        const item = document.createElement("div");
+        item.classList.add("routine-item");
+
+        const info = document.createElement("div");
+        info.classList.add("routine-item-info");
+
+        const badge = document.createElement("span");
+        badge.classList.add("routine-badge");
+        badge.textContent = routine.frequency === "daily"
+            ? "毎日"
+            : `毎週 ${[...routine.days].sort((a, b) => a - b).map(d => dayLabels[d]).join("・")}`;
+
+        const name = document.createElement("strong");
+        name.textContent = routine.text;
+
+        info.appendChild(badge);
+        info.appendChild(name);
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.textContent = "削除";
+
+        deleteButton.addEventListener("click", () => {
+            const todayStr = formatDate(new Date());
+            routines = routines.filter(r => r.id !== routine.id);
+            todos = todos.filter(
+                todo => !(todo.routineId === routine.id && !todo.completed && todo.date >= todayStr)
+            );
+
+            saveRoutines();
+            saveTodos();
+            displayRoutines();
+            displayTodos();
+            displayCalendar();
+        });
+
+        item.appendChild(info);
+        item.appendChild(deleteButton);
+        routineList.appendChild(item);
+    });
+}
+
+function addRoutine() {
+    if (!routineInput || !routineDaysArea) {
+        return;
+    }
+
+    const text = routineInput.value.trim();
+    if (text === "") {
+        alert("ルーティンの名前を入力してね ♡");
+        return;
+    }
+
+    const checkedRadio = document.querySelector('input[name="routineFrequency"]:checked');
+    const frequency = checkedRadio ? checkedRadio.value : "daily";
+    const selectedDays = [...routineDaysArea.querySelectorAll('input[type="checkbox"]:checked')]
+        .map(input => Number(input.value));
+
+    if (frequency === "weekly" && selectedDays.length === 0) {
+        alert("曜日を1つ以上選んでね ♡");
+        return;
+    }
+
+    routines.push({
+        id: Date.now(),
+        text: text,
+        frequency: frequency,
+        days: frequency === "weekly" ? selectedDays : [],
+        startDate: formatDate(new Date()),
+        skippedDates: []
+    });
+
+    saveRoutines();
+
+    routineInput.value = "";
+    displayRoutines();
+    displayTodos();
+    displayCalendar();
+    routineInput.focus();
+}
+
+routineFrequencyRadios.forEach(radio => {
+    radio.addEventListener("change", updateRoutineDaysVisibility);
+});
+
+if (addRoutineButton) {
+    addRoutineButton.addEventListener("click", addRoutine);
+}
+
+if (routineInput) {
+    routineInput.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            addRoutine();
+        }
+    });
+}
+
+updateRoutineDaysVisibility();
+displayRoutines();
+
+// ================================
+// 昨日のやり残し持ち越し
+// ================================
+
+let carryOverMessageTimer = null;
+
+function getYesterdayDateString() {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    return formatDate(yesterday);
+}
+
+function getCarryOverCandidates() {
+    const todayStr = formatDate(new Date());
+    const yesterdayStr = getYesterdayDateString();
+
+    return todos.filter(todo => {
+        if (todo.date !== yesterdayStr || todo.completed) {
+            return false;
+        }
+
+        if (todo.routineId) {
+            // 今日すでに同じルーティンがあれば重複しないよう除外
+            const existsToday = todos.some(
+                item => item.date === todayStr && item.routineId === todo.routineId
+            );
+            if (existsToday) {
+                return false;
+            }
+
+            // 今日が対象日のルーティン（今日お休みにした分を含む）も除外
+            if (typeof routines !== "undefined" && typeof isRoutineScheduledOnDate === "function") {
+                const targetRoutine = routines.find(r => r.id === todo.routineId);
+                if (targetRoutine && isRoutineScheduledOnDate(targetRoutine, todayStr)) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    });
+}
+
+function updateCarryOverButton() {
+    const carryOverArea = document.getElementById("carryOverArea");
+    const carryOverCount = document.getElementById("carryOverCount");
+
+    if (!carryOverArea || !carryOverCount) {
+        return;
+    }
+
+    const targets = getCarryOverCandidates();
+    if (targets.length === 0) {
+        carryOverArea.classList.add("hidden");
+    } else {
+        carryOverCount.textContent = `${targets.length}件`;
+        carryOverArea.classList.remove("hidden");
+    }
+}
+
+function showCarryOverMessage(text) {
+    const carryOverMessage = document.getElementById("carryOverMessage");
+    if (!carryOverMessage) {
+        return;
+    }
+
+    carryOverMessage.textContent = text;
+    carryOverMessage.classList.add("show");
+
+    if (carryOverMessageTimer) {
+        clearTimeout(carryOverMessageTimer);
+    }
+
+    carryOverMessageTimer = setTimeout(() => {
+        carryOverMessage.classList.remove("show");
+        carryOverMessage.textContent = "";
+    }, 3500);
+}
+
+function carryOverYesterdayTodos() {
+    const todayDate = new Date();
+    const todayStr = formatDate(todayDate);
+    const yesterdayStr = getYesterdayDateString();
+    const targets = getCarryOverCandidates();
+
+    if (targets.length === 0) {
+        updateCarryOverButton();
+        return;
+    }
+
+    let routineUpdated = false;
+
+    targets.forEach(todo => {
+        // 曜日指定ルーティンなど今日が対象外のものは、通常ToDoとして移動し昨日はお休み扱いにして復活を防ぐ
+        if (todo.routineId && typeof routines !== "undefined") {
+            const targetRoutine = routines.find(r => r.id === todo.routineId);
+            if (targetRoutine) {
+                if (!Array.isArray(targetRoutine.skippedDates)) {
+                    targetRoutine.skippedDates = [];
+                }
+                if (!targetRoutine.skippedDates.includes(yesterdayStr)) {
+                    targetRoutine.skippedDates.push(yesterdayStr);
+                    routineUpdated = true;
+                }
+            }
+            delete todo.routineId;
+        }
+
+        todo.date = todayStr;
+    });
+
+    saveTodos();
+    if (routineUpdated && typeof saveRoutines === "function") {
+        saveRoutines();
+    }
+
+    selectedDate = todayStr;
+    currentMonth = new Date(
+        todayDate.getFullYear(),
+        todayDate.getMonth(),
+        1
+    );
+
+    displayCalendar();
+    if (todoFilter === "completed") {
+        setTodoFilter("all");
+    } else {
+        displayTodos();
+    }
+
+    showCarryOverMessage(`↩ ${targets.length}件のToDoを今日に持ち越したよ ♡`);
+}
+
+const carryOverButton = document.getElementById("carryOverButton");
+if (carryOverButton) {
+    carryOverButton.addEventListener("click", carryOverYesterdayTodos);
+}
 
 // ================================
 // 最初の表示
@@ -694,3 +1168,76 @@ setInterval(() => {
     displayClock();
     displayCountdown();
 }, 1000);
+
+// ================================
+// 達成率バー更新＆全完了演出
+// ================================
+
+function updateProgress(selectedTodos) {
+    const progressBar = document.getElementById("progressBar");
+    const progressText = document.getElementById("progressText");
+    const progressDetail = document.getElementById("progressDetail");
+    const completeMessage = document.getElementById("completeMessage");
+
+    if (!progressBar || !progressText || !progressDetail || !completeMessage) {
+        return;
+    }
+
+    const total = selectedTodos.length;
+    const done = selectedTodos.filter(todo => todo.completed).length;
+    const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+
+    progressBar.style.width = `${percent}%`;
+    progressText.textContent = `達成率 ${percent}%`;
+    progressDetail.textContent = `${done} / ${total} 完了`;
+
+    if (total > 0 && done === total) {
+        progressBar.classList.add("full");
+        completeMessage.textContent =
+            selectedDate === formatDate(new Date())
+                ? "🎀 今日のToDoぜんぶ完了！おつかれさま ♡ 🎀"
+                : "🎀 この日のToDoぜんぶ完了！おつかれさま ♡ 🎀";
+        completeMessage.classList.add("show");
+    } else {
+        progressBar.classList.remove("full");
+        completeMessage.textContent = "";
+        completeMessage.classList.remove("show");
+    }
+
+    updateCarryOverButton();
+}
+
+function launchCelebration() {
+    // すでに演出が出ていたら一度消す
+    const existing = document.querySelector(".celebration-layer");
+    if (existing) {
+        existing.remove();
+    }
+
+    const layer = document.createElement("div");
+    layer.classList.add("celebration-layer");
+
+    const icons = ["♡", "♥", "✧", "🎀", "🌸", "✨"];
+    const colors = ["#e45882", "#fa99b6", "#b80d39", "#ffd76a"];
+
+    for (let i = 0; i < 28; i++) {
+        const piece = document.createElement("span");
+        piece.classList.add("celebration-piece");
+        piece.textContent = icons[Math.floor(Math.random() * icons.length)];
+        piece.style.color = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.fontSize = `${16 + Math.random() * 14}px`;
+        piece.style.setProperty("--drift", `${(Math.random() - 0.5) * 120}px`);
+        piece.style.animationDuration = `${1.8 + Math.random() * 1.2}s`;
+        piece.style.animationDelay = `${Math.random() * 0.6}s`;
+
+        layer.appendChild(piece);
+    }
+
+    document.body.appendChild(layer);
+
+    // 演出が終わったら自動で消す
+    setTimeout(() => {
+        layer.remove();
+    }, 4000);
+}
